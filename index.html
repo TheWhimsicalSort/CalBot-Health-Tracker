@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CalBot — HERE TO HELP!</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Chakra Petch (Tech Display), Inter (Body), JetBrains Mono (LCD Readouts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            frost: '#EDF4F9',
+            ink: '#162635',
+            borderInk: '#1C2E3D',
+            visor: '#0F1A24',
+            visorLight: '#152331',
+            calBlue: '#1F9AD6',
+            calCyan: '#38E4FF',
+            botOrange: '#F77B25',
+            botOrangeHi: '#FF9436',
+            fatTeal: '#3B82A6',
+            fatTealHi: '#6BC2E8',
+            alertRed: '#E8482C',
+          },
+          fontFamily: {
+            display: ['"Chakra Petch"', 'system-ui', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ============================================
+       CALBOT DESIGN SYSTEM & TECHNICAL TEXTURES
+       ============================================ */
+    :root {
+      --frost: #EDF4F9;
+      --ink: #162635;
+      --border-ink: #1C2E3D;
+      --visor: #0F1A24;
+      --visor-light: #152331;
+      --cal-blue: #1F9AD6;
+      --cal-cyan: #38E4FF;
+      --bot-orange: #F77B25;
+      --bot-orange-hi: #FF9436;
+      --alert-red: #E8482C;
+    }
+
+    body {
+      background-color: var(--frost);
+      background-image:
+        radial-gradient(rgba(22, 38, 53, 0.11) 1px, transparent 1px),
+        linear-gradient(to right, rgba(31, 154, 214, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(31, 154, 214, 0.04) 1px, transparent 1px);
+      background-size: 20px 20px, 80px 80px, 80px 80px;
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Crisp white armor panel card with sharp slate outline & corner bevel shadow */
+    .armor-card {
+      background: #FFFFFF;
+      border: 2px solid var(--border-ink);
+      border-radius: 14px;
+      box-shadow: 4px 4px 0px rgba(22, 38, 53, 0.12);
+      position: relative;
+    }
+
+    /* Minimalist corner rivet/tick accents */
+    .armor-card::before,
+    .armor-card::after {
+      content: '';
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #C5D6E4;
+      border: 1px solid rgba(22, 38, 53, 0.35);
+      pointer-events: none;
+    }
+    .armor-card::before { top: 8px; right: 8px; }
+    .armor-card::after { bottom: 8px; left: 8px; }
+
+    /* VR-Visor dark glass telemetry display */
+    .visor-screen {
+      background: linear-gradient(160deg, #13212E 0%, #0B141C 100%);
+      border: 2px solid var(--border-ink);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .visor-screen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 35%, transparent 36%);
+      pointer-events: none;
+    }
+
+    /* Tactile hardware button */
+    .btn-bot {
+      background: linear-gradient(180deg, #FF9436 0%, #F77B25 100%);
+      color: #FFFFFF;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #162635;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+    .btn-bot:hover { filter: brightness(1.05); }
+    .btn-bot:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #162635;
+    }
+
+    .btn-cal {
+      background: linear-gradient(180deg, #29AFE8 0%, #1F9AD6 100%);
+      color: #FFFFFF;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 3px 0 #162635;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+    .btn-cal:hover { filter: brightness(1.05); }
+    .btn-cal:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #162635;
+    }
+
+    .btn-armor {
+      background: #FFFFFF;
+      color: #162635;
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 2px 0 rgba(22, 38, 53, 0.25);
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .btn-armor:hover { background: #F0F6FB; }
+    .btn-armor:active { transform: translateY(1px); }
+
+    /* Telemetry shimmer stripes for macro bars */
+    @keyframes telemetryShimmer {
+      0% { background-position: 0 0; }
+      100% { background-position: 28px 0; }
+    }
+    .bar-shimmer {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.22) 0px,
+        rgba(255, 255, 255, 0.22) 6px,
+        transparent 6px,
+        transparent 14px
+      );
+      background-size: 28px 28px;
+      animation: telemetryShimmer 1.4s linear infinite;
+    }
+
+    /* Overload pulse */
+    @keyframes overloadPulse {
+      0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px rgba(232, 72, 44, 0.9)); }
+      50% { opacity: 0.72; filter: drop-shadow(0 0 2px rgba(232, 72, 44, 0.4)); }
+    }
+    .overload-pulse {
+      animation: overloadPulse 0.9s ease-in-out infinite;
+    }
+
+    /* CalBot idle float & blink animations */
+    @keyframes calbotFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .calbot-float {
+      animation: calbotFloat 3.4s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes calbotBlink {
+      0%, 46%, 50%, 96%, 100% { transform: scaleY(1); }
+      48%, 98% { transform: scaleY(0.12); }
+    }
+    .calbot-eyes {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: calbotBlink 4.6s ease-in-out infinite;
+    }
+
+    @keyframes calbotScanGlow {
+      0%, 100% { filter: drop-shadow(0 0 3px #38E4FF) drop-shadow(0 0 8px #38E4FF); opacity: 1; }
+      50% { filter: drop-shadow(0 0 8px #38E4FF) drop-shadow(0 0 18px #38E4FF); opacity: 0.75; }
+    }
+    .calbot-scanning .calbot-eyes {
+      animation: calbotScanGlow 0.65s ease-in-out infinite;
+    }
+
+    @keyframes scanBarSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(250%); }
+    }
+    .scan-bar-indicator {
+      animation: scanBarSlide 1.15s ease-in-out infinite;
+    }
+
+    /* Custom subtle scrollbars for chat/log panels */
+    .tech-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .tech-scroll::-webkit-scrollbar-track { background: transparent; }
+    .tech-scroll::-webkit-scrollbar-thumb { background: rgba(56, 228, 255, 0.28); border-radius: 999px; }
+    .tech-scroll-light::-webkit-scrollbar { width: 6px; height: 6px; }
+    .tech-scroll-light::-webkit-scrollbar-track { background: transparent; }
+    .tech-scroll-light::-webkit-scrollbar-thumb { background: rgba(22, 38, 53, 0.2); border-radius: 999px; }
+
+    /* Tachometer needle smooth sweep */
+    #tachNeedle {
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 110px 108px;
+    }
+
+    /* Hydration fluid level transition */
+    .fluid-transition {
+      transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Hide scrollbar on mobile horizontal chip strip */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Toggle switch styling */
+    .toggle-track {
+      transition: background-color 0.2s ease;
+    }
+    .toggle-thumb {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ============================================
+       TOP HEADER BAR
+       ============================================ -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-borderInk shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+      <!-- Brand Logo + Compact SVG CalBot Badge -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-visor border-2 border-borderInk flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
+          <!-- Compact CalBot Head Badge SVG -->
+          <svg viewBox="0 0 80 72" class="w-9 h-9" aria-label="CalBot badge">
+            <!-- Ear Pods -->
+            <rect x="4" y="25" width="9" height="22" rx="4.5" fill="#F77B25" stroke="#162635" stroke-width="2.5"/>
+            <rect x="67" y="25" width="9" height="22" rx="4.5" fill="#F77B25" stroke="#162635" stroke-width="2.5"/>
+            <!-- Helmet -->
+            <rect x="11" y="10" width="58" height="50" rx="18" fill="#FFFFFF" stroke="#162635" stroke-width="3"/>
+            <!-- Orange Top Stripe -->
+            <path d="M29 10 H51 L48 18 H32 Z" fill="#F77B25" stroke="#162635" stroke-width="2"/>
+            <!-- VR Glass Visor -->
+            <path d="M18 27 Q18 20 26 20 Q36 20 40 24 Q44 20 54 20 Q62 20 62 27 V44 Q62 52 54 52 H26 Q18 52 18 44 Z" fill="#0F1A24" stroke="#162635" stroke-width="2"/>
+            <!-- Glossy diagonal reflection -->
+            <path d="M22 23 L35 23 L22 39 Z" fill="#FFFFFF" opacity="0.1"/>
+            <!-- Glowing C-Eyes (backward left, forward right) -->
+            <g class="calbot-eyes">
+              <path d="M26 30 A6.5 6.5 0 1 1 26 42" fill="none" stroke="#38E4FF" stroke-width="3.6" stroke-linecap="round"/>
+              <path d="M54 30 A6.5 6.5 0 1 0 54 42" fill="none" stroke="#38E4FF" stroke-width="3.6" stroke-linecap="round"/>
+            </g>
+            <!-- Chin Accent -->
+            <rect x="33" y="54" width="14" height="5" rx="2.5" fill="#F77B25" stroke="#162635" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="leading-none">
+          <h1 class="font-display font-bold text-2xl sm:text-[26px] tracking-tight flex items-baseline">
+            <span class="text-calBlue">Cal</span><span class="text-botOrange">Bot</span>
+            <span class="ml-2 hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-visor text-[10px] font-mono text-calCyan border border-borderInk">
+              <span class="w-1.5 h-1.5 rounded-full bg-calCyan animate-pulse"></span>v1.0
+            </span>
+          </h1>
+          <p class="font-display font-bold text-[10px] tracking-[0.2em] text-ink/75 uppercase mt-0.5">HERE TO HELP!</p>
+        </div>
+      </div>
+
+      <!-- Date Navigator & Settings -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="flex items-center bg-frost border-2 border-borderInk rounded-lg overflow-hidden">
+          <button id="prevDayBtn" title="Previous Day" class="px-2.5 py-1.5 text-ink hover:bg-white transition font-mono font-bold text-sm" aria-label="Previous day">◀</button>
+          <input id="datePicker" type="date" class="bg-transparent font-mono text-xs sm:text-sm font-semibold text-ink px-1 py-1.5 focus:outline-none cursor-pointer w-[118px] sm:w-[132px] text-center" />
+          <button id="nextDayBtn" title="Next Day" class="px-2.5 py-1.5 text-ink hover:bg-white transition font-mono font-bold text-sm" aria-label="Next day">▶</button>
+        </div>
+        <button id="todayBtn" class="btn-armor px-2.5 py-1.5 rounded-lg font-display font-bold text-xs uppercase tracking-wider">TODAY</button>
+        <button id="openSettingsBtn" class="btn-armor p-1.5 sm:px-2.5 rounded-lg flex items-center gap-1.5" title="Settings & GitHub Pages API Key" aria-label="Open Settings">
+          <svg class="w-4 h-4 text-ink" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span class="hidden md:inline font-display font-bold text-xs uppercase tracking-wider">Settings</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Tab Bar -->
+    <div class="lg:hidden grid grid-cols-3 border-t-2 border-borderInk bg-frost">
+      <button data-mobile-tab="telemetry" class="mobile-tab-btn py-2.5 font-display font-bold text-xs uppercase tracking-wider border-r border-borderInk/20 bg-visor text-calCyan">
+        Telemetry
+      </button>
+      <button data-mobile-tab="chat" class="mobile-tab-btn py-2.5 font-display font-bold text-xs uppercase tracking-wider border-r border-borderInk/20 text-ink/75">
+        CalBot Chat
+      </button>
+      <button data-mobile-tab="log" class="mobile-tab-btn py-2.5 font-display font-bold text-xs uppercase tracking-wider text-ink/75">
+        Fuel Log
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================
+       MAIN COCKPIT WORKSPACE
+       ============================================ -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 lg:py-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT COLUMN: TELEMETRY DASHBOARD + FUEL LOG -->
+      <section id="leftColumn" class="lg:col-span-7 flex flex-col gap-4">
+
+        <!-- TELEMETRY WRAPPER (visible on desktop or mobile Telemetry tab) -->
+        <div id="telemetrySection" class="flex flex-col gap-4">
+
+          <!-- 1. DAILY CALORIE POWER CELL (BATTERY METER) -->
+          <div class="armor-card p-4">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-sm bg-botOrange border border-borderInk"></span>
+                <h2 class="font-display font-bold text-sm uppercase tracking-widest text-ink">Daily Calorie Power Cell</h2>
+              </div>
+              <span id="powerStatusPill" class="px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-visor text-calCyan border border-borderInk">
+                NOMINAL
+              </span>
+            </div>
+
+            <!-- Visor Battery Housing -->
+            <div class="flex items-center">
+              <div class="visor-screen flex-1 p-3 sm:p-4">
+                <!-- Segmented Energy Blocks Container -->
+                <div id="batterySegments" class="grid grid-cols-20 gap-1 sm:gap-1.5 h-10 sm:h-12" style="grid-template-columns: repeat(20, minmax(0, 1fr));">
+                  <!-- Generated dynamically via JS -->
+                </div>
+                <!-- LCD Telemetry Footer -->
+                <div class="mt-3 flex flex-wrap items-end justify-between gap-2 font-mono">
+                  <div>
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400">Energy Consumed</div>
+                    <div class="text-lg sm:text-xl font-bold text-white leading-tight">
+                      <span id="calUsedVal">0</span> <span class="text-slate-400 text-sm">/ <span id="calGoalVal">2000</span> kcal</span>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <div id="calRemLabel" class="text-[10px] uppercase tracking-wider text-calCyan">Remaining</div>
+                    <div id="calRemVal" class="text-lg sm:text-xl font-bold text-calCyan leading-tight">2000 kcal</div>
+                  </div>
+                  <div class="px-2.5 py-1 rounded bg-white/5 border border-white/10 text-right">
+                    <div class="text-[9px] uppercase tracking-wider text-slate-400">Charge</div>
+                    <div id="calPctVal" class="text-sm font-bold text-botOrangeHi">0%</div>
+                  </div>
+                </div>
+              </div>
+              <!-- Metallic Positive Battery Terminal Cap -->
+              <div class="w-3 sm:w-4 h-12 sm:h-14 bg-gradient-to-b from-slate-200 via-slate-400 to-slate-500 border-2 border-l-0 border-borderInk rounded-r-md shrink-0 shadow-sm"></div>
+            </div>
+          </div>
+
+          <!-- 2. TACHOMETER + HYDRATION + 7-DAY MATRIX ROW -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+
+            <!-- Calorie Load Tachometer (Arc Gauge) -->
+            <div class="armor-card p-4 md:col-span-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-1">
+                <h2 class="font-display font-bold text-xs uppercase tracking-widest text-ink">Load Tachometer</h2>
+                <span class="font-mono text-[10px] font-bold text-calBlue">RPM · KCAL</span>
+              </div>
+
+              <div class="visor-screen p-3 flex flex-col items-center justify-center">
+                <svg viewBox="0 0 220 132" class="w-full max-w-[230px]" aria-label="Calorie Load Tachometer">
+                  <!-- Background Track Arc -->
+                  <path d="M 24 108 A 86 86 0 0 1 196 108" fill="none" stroke="#1E3142" stroke-width="14" stroke-linecap="round"/>
+                  <!-- Optimal Zone: Cyan (0-75%) -->
+                  <path d="M 24 108 A 86 86 0 0 1 169 45" fill="none" stroke="#38E4FF" stroke-width="10" stroke-linecap="butt" opacity="0.85"/>
+                  <!-- Caution Zone: Action Orange (75-95%) -->
+                  <path d="M 169 45 A 86 86 0 0 1 193 84" fill="none" stroke="#F77B25" stroke-width="10" stroke-linecap="butt" opacity="0.9"/>
+                  <!-- Overload Zone: Red-Orange (95-100%+) -->
+                  <path d="M 193 84 A 86 86 0 0 1 196 108" fill="none" stroke="#E8482C" stroke-width="10" stroke-linecap="butt"/>
+                  <!-- Tick marks group (filled by JS) -->
+                  <g id="tachTicks"></g>
+                  <!-- Sweeping Needle -->
+                  <g id="tachNeedle" style="transform: rotate(-90deg);">
+                    <polygon points="107,108 113,108 110,30" fill="#FF9436" stroke="#0F1A24" stroke-width="1"/>
+                    <circle cx="110" cy="108" r="9" fill="#FFFFFF" stroke="#162635" stroke-width="2.5"/>
+                    <circle cx="110" cy="108" r="4" fill="#38E4FF"/>
+                  </g>
+                  <!-- Centered Digital Readout -->
+                  <text x="110" y="88" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-weight="700" font-size="18" id="tachPctText">0%</text>
+                  <text x="110" y="126" text-anchor="middle" fill="#94A3B8" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="9.5" letter-spacing="1.4" id="tachPaceText">PACE · OPTIMAL</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Hydration Coolant Tank -->
+            <div class="armor-card p-4 md:col-span-3 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="font-display font-bold text-xs uppercase tracking-widest text-ink">Coolant</h2>
+                <span class="font-mono text-[10px] font-bold text-calCyan bg-visor px-1.5 py-0.5 rounded">H₂O</span>
+              </div>
+
+              <div class="flex items-center gap-3 my-1">
+                <!-- Vertical Fluid Cylinder -->
+                <div class="visor-screen w-14 h-28 rounded-xl p-1 flex flex-col justify-end relative shrink-0">
+                  <div id="hydrationFill" class="fluid-transition w-full rounded-lg bg-gradient-to-t from-calBlue via-[#24BCEE] to-calCyan relative overflow-hidden" style="height: 0%;">
+                    <div class="absolute inset-0 bar-shimmer opacity-40"></div>
+                  </div>
+                  <!-- Glass level ticks -->
+                  <div class="absolute inset-x-1.5 inset-y-2 flex flex-col justify-between pointer-events-none">
+                    <div class="h-px bg-white/25 w-2.5"></div>
+                    <div class="h-px bg-white/25 w-4"></div>
+                    <div class="h-px bg-white/25 w-2.5"></div>
+                    <div class="h-px bg-white/25 w-4"></div>
+                  </div>
+                </div>
+                <div class="flex flex-col justify-between flex-1">
+                  <div>
+                    <div class="font-mono text-xl font-bold text-ink leading-none" id="hydroVal">0</div>
+                    <div class="font-mono text-[11px] text-ink/60">/ <span id="hydroGoalVal">64</span> oz</div>
+                  </div>
+                  <div class="flex flex-col gap-1.5 mt-2">
+                    <button id="hydroAdd8" class="btn-cal rounded-md py-1 px-2 font-mono text-[11px] font-bold">+8 oz</button>
+                    <button id="hydroAdd16" class="btn-armor rounded-md py-1 px-2 font-mono text-[11px] font-bold">+16 oz</button>
+                    <button id="hydroSub8" class="btn-armor rounded-md py-0.5 px-2 font-mono text-[10px] font-semibold text-ink/70">-8 oz</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 7-Day System Diagnostics Mini Matrix -->
+            <div class="armor-card p-4 md:col-span-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="font-display font-bold text-xs uppercase tracking-widest text-ink">7-Day Diagnostics</h2>
+                <span class="font-mono text-[10px] text-ink/60">TAP DAY</span>
+              </div>
+              <div class="visor-screen p-3 flex-1 flex flex-col justify-end">
+                <div id="weekMatrix" class="grid grid-cols-7 gap-1.5 h-24 items-end">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+              <div class="mt-2 flex items-center justify-between text-[10px] font-mono text-ink/65">
+                <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-sm bg-calCyan inline-block"></i>≤85%</span>
+                <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-sm bg-botOrange inline-block"></i>86–100%</span>
+                <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-sm bg-alertRed inline-block"></i>&gt;100%</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 3. MACRO LOADING BARS (PROTEIN CORE, CARB DRIVE, FAT BUFFER) -->
+          <div class="armor-card p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-sm bg-calCyan border border-borderInk"></span>
+                <h2 class="font-display font-bold text-sm uppercase tracking-widest text-ink">Macro Drive Telemetry</h2>
+              </div>
+              <span class="font-mono text-[11px] text-ink/60">LIVE SYNC</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <!-- Protein Core -->
+              <div class="bg-frost border-2 border-borderInk rounded-xl p-3">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-display font-bold text-xs tracking-wider text-ink">PROTEIN CORE</span>
+                  <span id="proBadge" class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-visor text-calCyan">LOW</span>
+                </div>
+                <div class="visor-screen h-5 p-0.5 rounded-md">
+                  <div id="proBar" class="h-full rounded-sm bg-gradient-to-r from-[#1FA0DC] to-calCyan bar-shimmer transition-all duration-500" style="width: 0%;"></div>
+                </div>
+                <div class="mt-2 flex items-center justify-between font-mono text-xs">
+                  <span class="font-bold text-ink"><span id="proVal">0</span>g <span class="text-ink/50 font-normal">/ <span id="proGoalVal">150</span>g</span></span>
+                  <span id="proPct" class="font-bold text-calBlue">0%</span>
+                </div>
+              </div>
+
+              <!-- Carb Drive -->
+              <div class="bg-frost border-2 border-borderInk rounded-xl p-3">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-display font-bold text-xs tracking-wider text-ink">CARB DRIVE</span>
+                  <span id="carbBadge" class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-visor text-botOrangeHi">LOW</span>
+                </div>
+                <div class="visor-screen h-5 p-0.5 rounded-md">
+                  <div id="carbBar" class="h-full rounded-sm bg-gradient-to-r from-botOrange to-botOrangeHi bar-shimmer transition-all duration-500" style="width: 0%;"></div>
+                </div>
+                <div class="mt-2 flex items-center justify-between font-mono text-xs">
+                  <span class="font-bold text-ink"><span id="carbVal">0</span>g <span class="text-ink/50 font-normal">/ <span id="carbGoalVal">200</span>g</span></span>
+                  <span id="carbPct" class="font-bold text-botOrange">0%</span>
+                </div>
+              </div>
+
+              <!-- Fat Buffer -->
+              <div class="bg-frost border-2 border-borderInk rounded-xl p-3">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-display font-bold text-xs tracking-wider text-ink">FAT BUFFER</span>
+                  <span id="fatBadge" class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-visor text-fatTealHi">LOW</span>
+                </div>
+                <div class="visor-screen h-5 p-0.5 rounded-md">
+                  <div id="fatBar" class="h-full rounded-sm bg-gradient-to-r from-fatTeal to-fatTealHi bar-shimmer transition-all duration-500" style="width: 0%;"></div>
+                </div>
+                <div class="mt-2 flex items-center justify-between font-mono text-xs">
+                  <span class="font-bold text-ink"><span id="fatVal">0</span>g <span class="text-ink/50 font-normal">/ <span id="fatGoalVal">65</span>g</span></span>
+                  <span id="fatPct" class="font-bold text-fatTeal">0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. FUEL LOG FEED (visible on desktop or mobile Fuel Log tab) -->
+        <div id="logSection" class="armor-card p-4 hidden lg:block">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-sm bg-ink"></span>
+              <h2 class="font-display font-bold text-sm uppercase tracking-widest text-ink">Fuel Log Feed</h2>
+              <span id="entryCountBadge" class="px-1.5 py-0.5 rounded bg-frost border border-borderInk font-mono text-[10px] font-bold text-ink">0</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="clearSamplesBtn" class="hidden btn-armor px-2.5 py-1 rounded-lg font-display font-bold text-[11px] uppercase tracking-wider text-botOrange">Clear Samples</button>
+              <button id="clearDayBtn" class="btn-armor px-2.5 py-1 rounded-lg font-display font-bold text-[11px] uppercase tracking-wider text-ink/75">Clear Day</button>
+              <button id="openManualBtn" class="btn-bot px-3 py-1 rounded-lg font-display font-bold text-xs uppercase tracking-wider">+ Manual Entry</button>
+            </div>
+          </div>
+
+          <!-- Category Filter Chips -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">
+            <button data-filter="All" class="log-filter-btn px-2.5 py-1 rounded-full font-display font-bold text-[11px] uppercase border-2 border-borderInk bg-visor text-calCyan shrink-0">All</button>
+            <button data-filter="Breakfast" class="log-filter-btn px-2.5 py-1 rounded-full font-display font-bold text-[11px] uppercase border-2 border-borderInk bg-frost text-ink/75 shrink-0">Breakfast</button>
+            <button data-filter="Lunch" class="log-filter-btn px-2.5 py-1 rounded-full font-display font-bold text-[11px] uppercase border-2 border-borderInk bg-frost text-ink/75 shrink-0">Lunch</button>
+            <button data-filter="Dinner" class="log-filter-btn px-2.5 py-1 rounded-full font-display font-bold text-[11px] uppercase border-2 border-borderInk bg-frost text-ink/75 shrink-0">Dinner</button>
+            <button data-filter="Snack" class="log-filter-btn px-2.5 py-1 rounded-full font-display font-bold text-[11px] uppercase border-2 border-borderInk bg-frost text-ink/75 shrink-0">Snack</button>
+          </div>
+
+          <div id="fuelLogList" class="flex flex-col gap-2.5 max-h-[380px] overflow-y-auto tech-scroll-light pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: CALBOT VR-VISOR AI COMMS PANEL -->
+      <aside id="chatSection" class="lg:col-span-5 hidden lg:flex flex-col armor-card p-3 sm:p-4 lg:sticky lg:top-[76px] h-[calc(100vh-110px)] min-h-[580px] max-h-[780px]">
+        <!-- CalBot Avatar Header -->
+        <div class="visor-screen p-3 flex items-center gap-3 shrink-0 border-2 border-borderInk">
+          <!-- Full Vectorized Inline SVG CalBot Mascot -->
+          <div id="calbotAvatarWrap" class="w-20 h-24 shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 180 220" class="w-full h-full calbot-float" aria-label="CalBot Mascot">
+              <defs>
+                <linearGradient id="cbArmorWhite" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="100%" stop-color="#DCE7F0"/>
+                </linearGradient>
+                <linearGradient id="cbOrange" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FF9436"/>
+                  <stop offset="100%" stop-color="#F77B25"/>
+                </linearGradient>
+                <linearGradient id="cbBlueHose" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#38B6F0"/>
+                  <stop offset="55%" stop-color="#2396D1"/>
+                  <stop offset="100%" stop-color="#176E9E"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Shadow under wheel -->
+              <ellipse cx="90" cy="212" rx="28" ry="4.5" fill="#000000" opacity="0.35"/>
+
+              <!-- Single Wheel Assembly -->
+              <g id="cbWheel">
+                <!-- Tire tread body -->
+                <rect x="75" y="164" width="30" height="44" rx="12" fill="#2A3A47" stroke="#162635" stroke-width="3"/>
+                <!-- Tire tread lines -->
+                <line x1="78" y1="176" x2="102" y2="176" stroke="#162635" stroke-width="2.5"/>
+                <line x1="78" y1="186" x2="102" y2="186" stroke="#162635" stroke-width="2.5"/>
+                <line x1="78" y1="196" x2="102" y2="196" stroke="#162635" stroke-width="2.5"/>
+                <!-- Rim Hub -->
+                <circle cx="90" cy="186" r="10" fill="#1F9AD6" stroke="#162635" stroke-width="2.5"/>
+                <circle cx="90" cy="186" r="5" fill="#F77B25" stroke="#162635" stroke-width="1.5"/>
+                <!-- Curved White & Orange Fender -->
+                <path d="M62 174 Q66 150 90 150 Q114 150 118 174 Q112 164 90 164 Q68 164 62 174 Z" fill="url(#cbArmorWhite)" stroke="#162635" stroke-width="2.8"/>
+                <path d="M84 151 H96 L98 164 H82 Z" fill="url(#cbOrange)" stroke="#162635" stroke-width="1.5"/>
+                <!-- Wheel strut -->
+                <rect x="83" y="141" width="14" height="11" rx="4" fill="#3B5164" stroke="#162635" stroke-width="2.5"/>
+              </g>
+
+              <!-- RIGHT ARM (Viewer Left) - Tapered Cone Rubber-Hose Arm giving THUMBS-UP -->
+              <g id="cbArmRight">
+                <!-- Wide tapered rubber hose cone from shoulder (52,96) narrowing to wrist (28,136) -->
+                <path d="M40 88 C20 100 18 122 28 136 L39 131 C33 121 36 106 54 100 Z" fill="url(#cbBlueHose)" stroke="#162635" stroke-width="2.6" stroke-linejoin="round"/>
+                <!-- Curved hose groove rings -->
+                <path d="M35 95 Q42 100 46 105" fill="none" stroke="#104E70" stroke-width="2"/>
+                <path d="M28 106 Q36 109 41 112" fill="none" stroke="#104E70" stroke-width="2"/>
+                <path d="M25 117 Q33 118 38 119" fill="none" stroke="#104E70" stroke-width="2"/>
+                <path d="M26 127 Q32 126 37 126" fill="none" stroke="#104E70" stroke-width="2"/>
+                <!-- Orange Wrist Cuff -->
+                <rect x="24" y="131" width="17" height="7" rx="3" transform="rotate(-18 32 134)" fill="url(#cbOrange)" stroke="#162635" stroke-width="2.2"/>
+                <!-- White Gloved Hand (Thumbs Up) -->
+                <g transform="translate(18,136)">
+                  <rect x="6" y="4" width="17" height="14" rx="6" fill="#FFFFFF" stroke="#162635" stroke-width="2.2"/>
+                  <!-- Thumb up -->
+                  <path d="M16 4 C16 -4 22 -5 23 1 L22 6" fill="#FFFFFF" stroke="#162635" stroke-width="2.2" stroke-linejoin="round"/>
+                  <!-- Curled fingers line -->
+                  <line x1="7" y1="9" x2="14" y2="9" stroke="#162635" stroke-width="1.5"/>
+                  <line x1="7" y1="13" x2="14" y2="13" stroke="#162635" stroke-width="1.5"/>
+                </g>
+                <!-- White Round Shoulder Socket -->
+                <circle cx="52" cy="94" r="14" fill="url(#cbArmorWhite)" stroke="#162635" stroke-width="2.8"/>
+                <circle cx="49" cy="92" r="4" fill="#1F9AD6" opacity="0.9"/>
+              </g>
+
+              <!-- LEFT ARM (Viewer Right) - Tapered Cone Rubber-Hose Arm WAVING -->
+              <g id="cbArmLeft">
+                <!-- Wide tapered rubber hose cone from shoulder (128,96) narrowing to wrist (156,56) -->
+                <path d="M126 101 C146 96 158 78 160 58 L149 57 C146 72 137 84 123 88 Z" fill="url(#cbBlueHose)" stroke="#162635" stroke-width="2.6" stroke-linejoin="round"/>
+                <!-- Curved hose groove rings -->
+                <path d="M132 86 Q137 92 139 98" fill="none" stroke="#104E70" stroke-width="2"/>
+                <path d="M140 78 Q145 83 149 87" fill="none" stroke="#104E70" stroke-width="2"/>
+                <path d="M146 69 Q151 73 156 75" fill="none" stroke="#104E70" stroke-width="2"/>
+                <path d="M149 62 Q154 64 159 65" fill="none" stroke="#104E70" stroke-width="2"/>
+                <!-- Orange Wrist Cuff -->
+                <rect x="146" y="52" width="16" height="7" rx="3" transform="rotate(8 154 55)" fill="url(#cbOrange)" stroke="#162635" stroke-width="2.2"/>
+                <!-- White Gloved Hand (Waving Cheerfully) -->
+                <g transform="translate(142,27)">
+                  <path d="M8 22 C4 16 1 11 5 9 C8 8 10 13 11 15 L10 5 C10 2 14 2 14 5 L15 13 L16 3 C16 0 20 0 20 3 L20 13 L22 5 C22 2 26 3 25 6 L23 16 L26 11 C28 9 31 11 29 14 C26 20 22 25 17 25 Z" fill="#FFFFFF" stroke="#162635" stroke-width="2" stroke-linejoin="round"/>
+                </g>
+                <!-- White Round Shoulder Socket -->
+                <circle cx="128" cy="94" r="14" fill="url(#cbArmorWhite)" stroke="#162635" stroke-width="2.8"/>
+                <circle cx="131" cy="92" r="4" fill="#1F9AD6" opacity="0.9"/>
+              </g>
+
+              <!-- Torso: Muscular-looking Segmented Armor Chest Plating -->
+              <g id="cbTorso">
+                <!-- Lower Abdomen / Pelvis taper -->
+                <path d="M62 122 L118 122 L110 144 Q90 150 70 144 Z" fill="url(#cbArmorWhite)" stroke="#162635" stroke-width="2.8"/>
+                <!-- Blue lower ab trim -->
+                <path d="M65 126 H115 L112 135 H68 Z" fill="#1F9AD6" stroke="#162635" stroke-width="1.8"/>
+                <rect x="74" y="135" width="32" height="7" rx="3" fill="#FFFFFF" stroke="#162635" stroke-width="1.8"/>
+                <!-- Orange Waist / Rib Belt -->
+                <path d="M56 108 H124 L119 124 H61 Z" fill="url(#cbOrange)" stroke="#162635" stroke-width="2.8"/>
+                <!-- Upper Chest Armor Housing -->
+                <path d="M52 80 Q90 72 128 80 L124 112 Q90 118 56 112 Z" fill="url(#cbArmorWhite)" stroke="#162635" stroke-width="2.8"/>
+                <!-- Blue Collar Trim -->
+                <path d="M72 78 Q90 86 108 78 L104 73 Q90 79 76 73 Z" fill="#1F9AD6" stroke="#162635" stroke-width="1.8"/>
+                <!-- Orange Shoulder/Chest Trim Stripes -->
+                <path d="M54 84 L66 84 L62 106 L55 104 Z" fill="url(#cbOrange)" stroke="#162635" stroke-width="1.6"/>
+                <path d="M126 84 L114 84 L118 106 L125 104 Z" fill="url(#cbOrange)" stroke="#162635" stroke-width="1.6"/>
+                <!-- Pectoral Armor Split Lines (muscular sectioning) -->
+                <line x1="90" y1="82" x2="90" y2="112" stroke="#162635" stroke-width="2.6"/>
+                <path d="M62 104 Q76 110 90 107 Q104 110 118 104" fill="none" stroke="#162635" stroke-width="2.4"/>
+              </g>
+
+              <!-- Short Dark Gray Segmented Neck Collar -->
+              <rect x="78" y="65" width="24" height="12" rx="4" fill="#3B5164" stroke="#162635" stroke-width="2.5"/>
+              <line x1="79" y1="71" x2="101" y2="71" stroke="#162635" stroke-width="2"/>
+
+              <!-- Head: Rounded White Helmet + Black VR Glass Visor + Glowing C-Eyes -->
+              <g id="cbHead">
+                <!-- Ear Pods -->
+                <rect x="44" y="30" width="10" height="24" rx="5" fill="url(#cbOrange)" stroke="#162635" stroke-width="2.6"/>
+                <circle cx="49" cy="42" r="2.6" fill="#1F9AD6" stroke="#162635" stroke-width="1"/>
+                <rect x="126" y="30" width="10" height="24" rx="5" fill="url(#cbOrange)" stroke="#162635" stroke-width="2.6"/>
+                <circle cx="131" cy="42" r="2.6" fill="#1F9AD6" stroke="#162635" stroke-width="1"/>
+                <!-- Helmet Shell -->
+                <rect x="52" y="13" width="76" height="54" rx="20" fill="url(#cbArmorWhite)" stroke="#162635" stroke-width="3"/>
+                <!-- Orange Top Center Stripe -->
+                <path d="M74 13 H106 L102 22 H78 Z" fill="url(#cbOrange)" stroke="#162635" stroke-width="2"/>
+                <!-- Dark Slate/Black VR Glass Visor -->
+                <path d="M60 32 Q60 23 71 23 Q83 23 90 28 Q97 23 109 23 Q120 23 120 32 V50 Q120 58 109 58 H71 Q60 58 60 50 Z" fill="#0B141C" stroke="#162635" stroke-width="2.4"/>
+                <!-- Subtle Diagonal Glossy Glass Reflection -->
+                <path d="M64 26 L80 26 L64 46 Z" fill="#FFFFFF" opacity="0.12"/>
+                <path d="M86 26 L92 26 L68 55 L64 55 Z" fill="#FFFFFF" opacity="0.06"/>
+                <!-- Glowing Cyan C-Eyes (backward 'ↄ' left, forward 'c' right) -->
+                <g class="calbot-eyes">
+                  <path d="M70 34 A7.5 7.5 0 1 1 70 48" fill="none" stroke="#38E4FF" stroke-width="4.2" stroke-linecap="round"/>
+                  <path d="M110 34 A7.5 7.5 0 1 0 110 48" fill="none" stroke="#38E4FF" stroke-width="4.2" stroke-linecap="round"/>
+                </g>
+                <!-- Chin Orange Accent -->
+                <rect x="81" y="61" width="18" height="6" rx="3" fill="url(#cbOrange)" stroke="#162635" stroke-width="1.8"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Status & Controls -->
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-display font-bold text-base text-white tracking-wide truncate">
+                <span class="text-calCyan">Cal</span><span class="text-botOrangeHi">Bot</span> COMMS
+              </h2>
+              <button id="clearChatBtn" class="text-[10px] font-mono text-slate-400 hover:text-white underline">Clear</button>
+            </div>
+            <div class="mt-1 flex items-center gap-1.5">
+              <span id="calbotLed" class="w-2 h-2 rounded-full bg-calCyan animate-pulse shrink-0"></span>
+              <span id="calbotStatusText" class="font-mono text-[11px] font-semibold text-calCyan truncate">ONLINE · HERE TO HELP!</span>
+            </div>
+
+            <!-- Auto-Log Toggle -->
+            <div class="mt-2.5 flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5">
+              <div>
+                <div class="font-display font-bold text-[10px] uppercase tracking-wider text-slate-200">Auto-Log Meals</div>
+                <div class="text-[9px] text-slate-400">Hands-free with Undo</div>
+              </div>
+              <button id="autoLogToggle" role="switch" aria-checked="false" class="toggle-track relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-slate-600 border border-slate-500 p-0.5">
+                <span id="autoLogThumb" class="toggle-thumb pointer-events-none inline-block h-3.5 w-3.5 rounded-full bg-white shadow transform translate-x-0"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated Scanning Progress Bar (hidden unless scanning) -->
+        <div id="scanProgressBar" class="hidden mt-2 h-1.5 w-full bg-visor rounded-full overflow-hidden border border-borderInk shrink-0">
+          <div class="h-full w-2/5 bg-gradient-to-r from-calBlue via-calCyan to-botOrangeHi scan-bar-indicator rounded-full"></div>
+        </div>
+
+        <!-- Chat Messages Container -->
+        <div id="chatMessages" class="flex-1 overflow-y-auto tech-scroll-light py-3 px-1 flex flex-col gap-3 min-h-0">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Quick-Action Prompt Chips -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2 shrink-0 border-t border-borderInk/15">
+          <button class="prompt-chip shrink-0 px-2.5 py-1 rounded-full bg-frost hover:bg-calCyan/20 border border-borderInk/40 font-sans text-[11px] font-medium text-ink transition">I had a Chipotle chicken bowl</button>
+          <button class="prompt-chip shrink-0 px-2.5 py-1 rounded-full bg-frost hover:bg-calCyan/20 border border-borderInk/40 font-sans text-[11px] font-medium text-ink transition">Look up a Chick-fil-A spicy sandwich</button>
+          <button class="prompt-chip shrink-0 px-2.5 py-1 rounded-full bg-frost hover:bg-calCyan/20 border border-borderInk/40 font-sans text-[11px] font-medium text-ink transition">How much protein do I have left?</button>
+          <button class="prompt-chip shrink-0 px-2.5 py-1 rounded-full bg-frost hover:bg-calCyan/20 border border-borderInk/40 font-sans text-[11px] font-medium text-ink transition">Suggest a 400 cal high-protein dinner</button>
+        </div>
+
+        <!-- Chat Input Form -->
+        <form id="chatForm" class="flex items-center gap-2 shrink-0 pt-1">
+          <input id="chatInput" type="text" placeholder="Tell CalBot what you ate or ask a question..." autocomplete="off"
+            class="flex-1 bg-frost border-2 border-borderInk rounded-xl px-3 py-2.5 text-sm text-ink placeholder:text-ink/45 focus:outline-none focus:border-calBlue" />
+          <button id="chatSendBtn" type="submit" class="btn-bot px-4 py-2.5 rounded-xl font-display font-bold text-xs uppercase tracking-wider shrink-0">
+            Send
+          </button>
+        </form>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- ============================================
+       MANUAL ENTRY / EDIT MEAL MODAL
+       ============================================ -->
+  <div id="mealModal" class="hidden fixed inset-0 z-50 bg-visor/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="armor-card w-full max-w-md p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="mealModalTitle" class="font-display font-bold text-lg uppercase tracking-wider text-ink">+ Manual Fuel Entry</h3>
+        <button id="closeMealModal" class="text-ink/60 hover:text-ink font-mono font-bold text-lg">✕</button>
+      </div>
+      <form id="mealForm" class="flex flex-col gap-3">
+        <input type="hidden" id="editMealId" />
+        <div>
+          <label class="block font-display font-bold text-xs uppercase text-ink/80 mb-1">Food / Meal Name *</label>
+          <input id="mealName" type="text" required placeholder="e.g., Greek Yogurt & Berries" class="w-full bg-frost border-2 border-borderInk rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-calBlue"/>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-display font-bold text-xs uppercase text-ink/80 mb-1">Serving</label>
+            <input id="mealServing" type="text" placeholder="e.g., 1 bowl" class="w-full bg-frost border-2 border-borderInk rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-calBlue"/>
+          </div>
+          <div>
+            <label class="block font-display font-bold text-xs uppercase text-ink/80 mb-1">Category</label>
+            <select id="mealType" class="w-full bg-frost border-2 border-borderInk rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-calBlue">
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch">Lunch</option>
+              <option value="Dinner">Dinner</option>
+              <option value="Snack">Snack</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block font-display font-bold text-[10px] uppercase text-ink/80 mb-1">Calories *</label>
+            <input id="mealCals" type="number" min="0" required class="w-full bg-frost border-2 border-borderInk rounded-lg px-2 py-2 font-mono text-sm font-bold focus:outline-none focus:border-botOrange"/>
+          </div>
+          <div>
+            <label class="block font-display font-bold text-[10px] uppercase text-calBlue mb-1">Protein (g)</label>
+            <input id="mealPro" type="number" min="0" value="0" class="w-full bg-frost border-2 border-borderInk rounded-lg px-2 py-2 font-mono text-sm focus:outline-none focus:border-calBlue"/>
+          </div>
+          <div>
+            <label class="block font-display font-bold text-[10px] uppercase text-botOrange mb-1">Carbs (g)</label>
+            <input id="mealCarb" type="number" min="0" value="0" class="w-full bg-frost border-2 border-borderInk rounded-lg px-2 py-2 font-mono text-sm focus:outline-none focus:border-botOrange"/>
+          </div>
+          <div>
+            <label class="block font-display font-bold text-[10px] uppercase text-fatTeal mb-1">Fat (g)</label>
+            <input id="mealFat" type="number" min="0" value="0" class="w-full bg-frost border-2 border-borderInk rounded-lg px-2 py-2 font-mono text-sm focus:outline-none focus:border-fatTeal"/>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 mt-2">
+          <button type="button" id="cancelMealModal" class="btn-armor px-4 py-2 rounded-lg font-display font-bold text-xs uppercase">Cancel</button>
+          <button type="submit" class="btn-bot px-5 py-2 rounded-lg font-display font-bold text-xs uppercase">Save Fuel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================
+       SETTINGS & GITHUB PAGES BYOK MODAL
+       ============================================ -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-visor/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="armor-card w-full max-w-lg max-h-[90vh] overflow-y-auto tech-scroll-light p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display font-bold text-lg uppercase tracking-wider text-ink">System Settings & BYOK</h3>
+        <button id="closeSettingsModal" class="text-ink/60 hover:text-ink font-mono font-bold text-lg">✕</button>
+      </div>
+
+      <!-- Daily Targets -->
+      <div class="mb-5">
+        <h4 class="font-display font-bold text-xs uppercase tracking-widest text-calBlue mb-2.5">Daily Targets</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-ink/75 mb-1">Calories (kcal)</label>
+            <input id="setCalGoal" type="number" min="500" class="w-full bg-frost border-2 border-borderInk rounded-lg px-2.5 py-1.5 font-mono text-sm font-bold"/>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-calBlue mb-1">Protein (g)</label>
+            <input id="setProGoal" type="number" min="0" class="w-full bg-frost border-2 border-borderInk rounded-lg px-2.5 py-1.5 font-mono text-sm"/>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-botOrange mb-1">Carbs (g)</label>
+            <input id="setCarbGoal" type="number" min="0" class="w-full bg-frost border-2 border-borderInk rounded-lg px-2.5 py-1.5 font-mono text-sm"/>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-fatTeal mb-1">Fat (g)</label>
+            <input id="setFatGoal" type="number" min="0" class="w-full bg-frost border-2 border-borderInk rounded-lg px-2.5 py-1.5 font-mono text-sm"/>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-ink/75 mb-1">Hydration (oz)</label>
+            <input id="setHydroGoal" type="number" min="8" class="w-full bg-frost border-2 border-borderInk rounded-lg px-2.5 py-1.5 font-mono text-sm"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- GitHub Pages / Gemini API Key Section -->
+      <div class="mb-5 p-3.5 rounded-xl bg-visor text-white border-2 border-borderInk">
+        <div class="flex items-center justify-between mb-1.5">
+          <h4 class="font-display font-bold text-xs uppercase tracking-widest text-calCyan">GitHub Pages / Gemini API</h4>
+          <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">LOCALSTORAGE ONLY</span>
+        </div>
+        <p class="text-[11px] text-slate-300 mb-2.5 leading-relaxed">
+          Optional for standalone GitHub Pages hosting. Your key stays strictly in this browser and is only sent directly to Google's Gemini API endpoint.
+        </p>
+        <input id="setApiKey" type="password" placeholder="AIza... (Leave blank in Canvas preview)" class="w-full bg-visorLight border border-slate-600 rounded-lg px-3 py-2 font-mono text-xs text-calCyan placeholder:text-slate-500 focus:outline-none focus:border-calCyan mb-3"/>
+        <label class="flex items-center justify-between cursor-pointer">
+          <div>
+            <div class="font-display font-bold text-xs text-white">Web Search Grounding</div>
+            <div class="text-[10px] text-slate-400">Uses Google Search for brand & restaurant nutrition</div>
+          </div>
+          <input id="setSearchGrounding" type="checkbox" class="w-4 h-4 accent-calCyan"/>
+        </label>
+      </div>
+
+      <!-- Data Backup & Export -->
+      <div class="mb-4">
+        <h4 class="font-display font-bold text-xs uppercase tracking-widest text-ink/75 mb-2">Data Backup & Export</h4>
+        <div class="flex flex-wrap gap-2">
+          <button id="exportDataBtn" class="btn-cal px-3 py-1.5 rounded-lg font-display font-bold text-xs uppercase">Export JSON Backup</button>
+          <label class="btn-armor px-3 py-1.5 rounded-lg font-display font-bold text-xs uppercase cursor-pointer">
+            Import JSON Backup
+            <input id="importDataInput" type="file" accept=".json" class="hidden"/>
+          </label>
+          <button id="resetAllDataBtn" class="btn-armor px-3 py-1.5 rounded-lg font-display font-bold text-xs uppercase text-alertRed">Reset All Data</button>
+        </div>
+      </div>
+
+      <!-- Boot Check Disclaimer -->
+      <div class="p-3 rounded-lg bg-frost border border-borderInk/25 text-[11px] text-ink/75 leading-relaxed mb-4">
+        <strong class="font-display uppercase text-ink">CalBot Boot Check:</strong> AI nutrition lookups are helpful estimates based on typical servings and web search results. Always verify exact values on packaging if precision is critical.
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button id="saveSettingsBtn" class="btn-bot px-5 py-2 rounded-lg font-display font-bold text-xs uppercase tracking-wider">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       CONFIRMATION MODAL (No alert()/confirm())
+       ============================================ -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-visor/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="armor-card w-full max-w-sm p-5 text-center">
+      <h3 id="confirmTitle" class="font-display font-bold text-base uppercase text-ink mb-2">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm text-ink/75 mb-4">Are you sure?</p>
+      <div class="flex justify-center gap-2">
+        <button id="confirmCancelBtn" class="btn-armor px-4 py-2 rounded-lg font-display font-bold text-xs uppercase">Cancel</button>
+        <button id="confirmOkBtn" class="btn-bot px-4 py-2 rounded-lg font-display font-bold text-xs uppercase">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       TOAST NOTIFICATION CONTAINER
+       ============================================ -->
+  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 pointer-events-none w-full max-w-sm px-3"></div>
+
+  <!-- ============================================
+       APPLICATION JAVASCRIPT
+       ============================================ -->
+  <script>
+    (() => {
+      // ============================================
+      // 1. STATE & CONSTANTS
+      // ============================================
+      const STORAGE_KEY = 'calbot_state_v1';
+
+      function getTodayISO() {
+        const d = new Date();
+        const off = d.getTimezoneOffset();
+        const local = new Date(d.getTime() - off * 60000);
+        return local.toISOString().slice(0, 10);
+      }
+
+      const defaultState = () => ({
+        currentDate: getTodayISO(),
+        goals: { calories: 2000, protein: 150, carbs: 200, fat: 65, hydration: 64 },
+        settings: { apiKey: '', searchGrounding: true, autoLog: false },
+        days: {}, // { 'YYYY-MM-DD': { meals: [...], hydration: 0 } }
+        chat: [], // [{ role: 'user'|'bot', text: '', items: [...], loggedIds: [...] }]
+        seeded: false,
+      });
+
+      let state = loadState();
+      let activeLogFilter = 'All';
+      let pendingConfirmAction = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaultState(),
+            ...parsed,
+            goals: { ...defaultState().goals, ...(parsed.goals || {}) },
+            settings: { ...defaultState().settings, ...(parsed.settings || {}) },
+          };
+        } catch (err) {
+          console.error('Failed to load state:', err);
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Failed to save state:', err);
+        }
+      }
+
+      function ensureDay(dateStr) {
+        if (!state.days[dateStr]) {
+          state.days[dateStr] = { meals: [], hydration: 0 };
+        }
+        return state.days[dateStr];
+      }
+
+      function seedInitialData() {
+        if (state.seeded) return;
+        const today = getTodayISO();
+        const day = ensureDay(today);
+        if (day.meals.length === 0) {
+          day.meals.push(
+            {
+              id: 'sample-' + Date.now() + '-1',
+              name: 'Overnight Protein Oats w/ Berries',
+              serving: '1 bowl',
+              calories: 380,
+              protein: 28,
+              carbs: 48,
+              fat: 9,
+              mealType: 'Breakfast',
+              time: '08:15 AM',
+              isSample: true,
+            },
+            {
+              id: 'sample-' + Date.now() + '-2',
+              name: 'Turkey & Avocado Wrap',
+              serving: '1 wrap',
+              calories: 460,
+              protein: 34,
+              carbs: 38,
+              fat: 18,
+              mealType: 'Lunch',
+              time: '12:30 PM',
+              isSample: true,
+            }
+          );
+          day.hydration = 24;
+        }
+        if (state.chat.length === 0) {
+          state.chat.push({
+            id: 'welcome-msg',
+            role: 'bot',
+            text: "Hey there! I'm **CalBot** — here to help! Tell me what you ate (brands, restaurants, or home-cooked), or tap a quick prompt below. I'll scan the nutrition facts and load up your fuel cells!",
+            items: null,
+          });
+        }
+        state.seeded = true;
+        saveState();
+      }
+
+      // ============================================
+      // 2. UI HELPERS (Toasts & Confirm Modal)
+      // ============================================
+      function showToast(msg, type = 'info', undoCallback = null) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const bgClass =
+          type === 'success' ? 'bg-visor border-calCyan text-white'
+          : type === 'error' ? 'bg-alertRed border-borderInk text-white'
+          : 'bg-visor border-botOrange text-white';
+        el.className = `pointer-events-auto flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border-2 shadow-lg font-sans text-xs font-medium ${bgClass}`;
+        el.innerHTML = `<span class="leading-snug">${escapeHtml(msg)}</span>`;
+        if (undoCallback) {
+          const btn = document.createElement('button');
+          btn.className = 'px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 font-mono text-[10px] font-bold text-calCyan uppercase shrink-0';
+          btn.textContent = 'UNDO';
+          btn.addEventListener('click', () => {
+            undoCallback();
+            el.remove();
+          });
+          el.appendChild(btn);
+        }
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.25s ease';
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 260);
+        }, undoCallback ? 5000 : 3200);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        pendingConfirmAction = onConfirm;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.add('hidden');
+        pendingConfirmAction = null;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatSimpleMarkdown(str) {
+        return escapeHtml(str)
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br/>');
+      }
+
+      function getNowTimeLabel() {
+        return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      // ============================================
+      // 3. TELEMETRY RENDERING
+      // ============================================
+      function buildTachTicks() {
+        const g = document.getElementById('tachTicks');
+        g.innerHTML = '';
+        const cx = 110, cy = 108;
+        for (let i = 0; i <= 10; i++) {
+          const angleDeg = -180 + i * 18;
+          const rad = (angleDeg * Math.PI) / 180;
+          const r1 = i % 2 === 0 ? 68 : 72;
+          const r2 = 77;
+          const x1 = cx + r1 * Math.cos(rad);
+          const y1 = cy + r1 * Math.sin(rad);
+          const x2 = cx + r2 * Math.cos(rad);
+          const y2 = cy + r2 * Math.sin(rad);
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', x1.toFixed(1));
+          line.setAttribute('y1', y1.toFixed(1));
+          line.setAttribute('x2', x2.toFixed(1));
+          line.setAttribute('y2', y2.toFixed(1));
+          line.setAttribute('stroke', i >= 9 ? '#E8482C' : i >= 7 ? '#F77B25' : '#94A3B8');
+          line.setAttribute('stroke-width', i % 2 === 0 ? '2.2' : '1.4');
+          g.appendChild(line);
+        }
+      }
+
+      function calcDayTotals(dateStr) {
+        const day = ensureDay(dateStr);
+        return day.meals.reduce(
+          (acc, m) => {
+            acc.calories += Number(m.calories) || 0;
+            acc.protein += Number(m.protein) || 0;
+            acc.carbs += Number(m.carbs) || 0;
+            acc.fat += Number(m.fat) || 0;
+            return acc;
+          },
+          { calories: 0, protein: 0, carbs: 0, fat: 0 }
+        );
+      }
+
+      function macroStatusBadge(pct) {
+        if (pct > 105) return { text: 'EXCEEDED', cls: 'bg-alertRed text-white' };
+        if (pct >= 80) return { text: 'OPTIMAL', cls: 'bg-calCyan text-visor' };
+        if (pct >= 35) return { text: 'NOMINAL', cls: 'bg-calBlue/25 text-calCyan' };
+        return { text: 'LOW', cls: 'bg-white/10 text-slate-300' };
+      }
+
+      function renderTelemetry() {
+        const dateStr = state.currentDate;
+        const day = ensureDay(dateStr);
+        const totals = calcDayTotals(dateStr);
+        const goals = state.goals;
+
+        document.getElementById('datePicker').value = dateStr;
+
+        // 1. Battery Power Cell
+        const calPctRaw = goals.calories > 0 ? Math.round((totals.calories / goals.calories) * 100) : 0;
+        const isOverload = totals.calories > goals.calories;
+        const isCaution = !isOverload && calPctRaw >= 75;
+        const activeBlocks = Math.min(20, Math.round((totals.calories / Math.max(1, goals.calories)) * 20));
+
+        const segContainer = document.getElementById('batterySegments');
+        segContainer.innerHTML = '';
+        for (let i = 0; i < 20; i++) {
+          const block = document.createElement('div');
+          let cls = 'h-full rounded-[3px] transition-all duration-300 ';
+          if (i < activeBlocks) {
+            if (isOverload) {
+              cls += 'bg-alertRed overload-pulse';
+            } else if (isCaution) {
+              cls += 'bg-gradient-to-t from-botOrange to-botOrangeHi shadow-[0_0_8px_rgba(247,123,37,0.65)]';
+            } else {
+              cls += 'bg-gradient-to-t from-calBlue to-calCyan shadow-[0_0_8px_rgba(56,228,255,0.55)]';
+            }
+          } else {
+            cls += 'bg-white/10';
+          }
+          block.className = cls;
+          segContainer.appendChild(block);
+        }
+
+        document.getElementById('calUsedVal').textContent = Math.round(totals.calories).toLocaleString();
+        document.getElementById('calGoalVal').textContent = Math.round(goals.calories).toLocaleString();
+        document.getElementById('calPctVal').textContent = calPctRaw + '%';
+        const rem = Math.round(goals.calories - totals.calories);
+        const remEl = document.getElementById('calRemVal');
+        const remLabel = document.getElementById('calRemLabel');
+        const pill = document.getElementById('powerStatusPill');
+
+        if (isOverload) {
+          remLabel.textContent = 'Overload';
+          remLabel.className = 'text-[10px] uppercase tracking-wider text-alertRed';
+          remEl.textContent = `+${Math.abs(rem).toLocaleString()} kcal`;
+          remEl.className = 'text-lg sm:text-xl font-bold text-alertRed leading-tight overload-pulse';
+          pill.textContent = 'OVERLOAD';
+          pill.className = 'px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-alertRed text-white border border-borderInk overload-pulse';
+        } else if (isCaution) {
+          remLabel.textContent = 'Remaining';
+          remLabel.className = 'text-[10px] uppercase tracking-wider text-botOrangeHi';
+          remEl.textContent = `${rem.toLocaleString()} kcal`;
+          remEl.className = 'text-lg sm:text-xl font-bold text-botOrangeHi leading-tight';
+          pill.textContent = 'NEAR LIMIT';
+          pill.className = 'px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-botOrange text-white border border-borderInk';
+        } else {
+          remLabel.textContent = 'Remaining';
+          remLabel.className = 'text-[10px] uppercase tracking-wider text-calCyan';
+          remEl.textContent = `${rem.toLocaleString()} kcal`;
+          remEl.className = 'text-lg sm:text-xl font-bold text-calCyan leading-tight';
+          pill.textContent = 'NOMINAL';
+          pill.className = 'px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-visor text-calCyan border border-borderInk';
+        }
+
+        // 2. Tachometer Needle
+        const clampedPct = Math.min(110, Math.max(0, calPctRaw));
+        const deg = -90 + (clampedPct / 100) * 180;
+        document.getElementById('tachNeedle').style.transform = `rotate(${Math.min(90, deg)}deg)`;
+        document.getElementById('tachPctText').textContent = calPctRaw + '%';
+        document.getElementById('tachPctText').setAttribute('fill', isOverload ? '#E8482C' : isCaution ? '#FF9436' : '#FFFFFF');
+        document.getElementById('tachPaceText').textContent = isOverload
+          ? 'PACE · OVERLOAD'
+          : isCaution
+          ? 'PACE · CAUTION'
+          : calPctRaw === 0
+          ? 'PACE · STANDBY'
+          : 'PACE · OPTIMAL';
+
+        // 3. Macro Loading Bars
+        const updateMacro = (val, goal, barId, valId, goalId, pctId, badgeId) => {
+          const pct = goal > 0 ? Math.round((val / goal) * 100) : 0;
+          document.getElementById(barId).style.width = Math.min(100, pct) + '%';
+          document.getElementById(valId).textContent = Math.round(val);
+          document.getElementById(goalId).textContent = Math.round(goal);
+          document.getElementById(pctId).textContent = pct + '%';
+          const badge = macroStatusBadge(pct);
+          const badgeEl = document.getElementById(badgeId);
+          badgeEl.textContent = badge.text;
+          badgeEl.className = `px-1.5 py-0.5 rounded font-mono text-[9px] font-bold ${badge.cls}`;
+        };
+        updateMacro(totals.protein, goals.protein, 'proBar', 'proVal', 'proGoalVal', 'proPct', 'proBadge');
+        updateMacro(totals.carbs, goals.carbs, 'carbBar', 'carbVal', 'carbGoalVal', 'carbPct', 'carbBadge');
+        updateMacro(totals.fat, goals.fat, 'fatBar', 'fatVal', 'fatGoalVal', 'fatPct', 'fatBadge');
+
+        // 4. Hydration Tank
+        const hVal = Math.max(0, Number(day.hydration) || 0);
+        const hGoal = Math.max(8, Number(goals.hydration) || 64);
+        document.getElementById('hydroVal').textContent = hVal;
+        document.getElementById('hydroGoalVal').textContent = hGoal;
+        document.getElementById('hydrationFill').style.height = Math.min(100, Math.round((hVal / hGoal) * 100)) + '%';
+
+        // 5. 7-Day Diagnostics Matrix
+        renderWeekMatrix();
+
+        // 6. Fuel Log Feed
+        renderFuelLog();
+      }
+
+      function renderWeekMatrix() {
+        const matrix = document.getElementById('weekMatrix');
+        matrix.innerHTML = '';
+        const base = new Date(state.currentDate + 'T12:00:00');
+        const dayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+        for (let i = -6; i <= 0; i++) {
+          const d = new Date(base);
+          d.setDate(base.getDate() + i);
+          const iso = d.toISOString().slice(0, 10);
+          const totals = calcDayTotals(iso);
+          const pct = state.goals.calories > 0 ? Math.round((totals.calories / state.goals.calories) * 100) : 0;
+          const barH = Math.max(8, Math.min(100, pct));
+          const color =
+            pct === 0 ? 'bg-white/15'
+            : pct > 100 ? 'bg-alertRed'
+            : pct >= 86 ? 'bg-botOrange'
+            : 'bg-calCyan';
+          const isSelected = iso === state.currentDate;
+
+          const col = document.createElement('button');
+          col.type = 'button';
+          col.title = `${iso}: ${Math.round(totals.calories)} kcal (${pct}%)`;
+          col.className = `flex flex-col items-center justify-end h-full gap-1 group focus:outline-none`;
+          col.innerHTML = `
+            <div class="w-full flex-1 flex items-end bg-white/5 rounded-sm p-[2px] ${isSelected ? 'ring-1 ring-calCyan' : ''}">
+              <div class="w-full rounded-[2px] ${color} transition-all duration-300" style="height: ${barH}%;"></div>
+            </div>
+            <span class="font-mono text-[9px] font-bold ${isSelected ? 'text-calCyan' : 'text-slate-400 group-hover:text-white'}">${dayNames[d.getDay()]}</span>
+          `;
+          col.addEventListener('click', () => {
+            state.currentDate = iso;
+            saveState();
+            renderTelemetry();
+          });
+          matrix.appendChild(col);
+        }
+      }
+
+      function renderFuelLog() {
+        const list = document.getElementById('fuelLogList');
+        const day = ensureDay(state.currentDate);
+        const hasSamples = day.meals.some((m) => m.isSample);
+        document.getElementById('clearSamplesBtn').classList.toggle('hidden', !hasSamples);
+
+        const filtered = activeLogFilter === 'All'
+          ? day.meals
+          : day.meals.filter((m) => m.mealType === activeLogFilter);
+
+        document.getElementById('entryCountBadge').textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          list.innerHTML = `
+            <div class="p-6 text-center rounded-xl bg-frost border-2 border-dashed border-borderInk/30">
+              <div class="font-display font-bold text-sm text-ink/70 uppercase">No Fuel Entries</div>
+              <p class="text-xs text-ink/55 mt-1">Tell CalBot what you ate or tap <strong>+ Manual Entry</strong>.</p>
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = '';
+        filtered.forEach((meal) => {
+          const card = document.createElement('div');
+          card.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-frost border-2 border-borderInk/80 hover:border-calBlue transition';
+          const catColors = {
+            Breakfast: 'bg-calBlue text-white',
+            Lunch: 'bg-botOrange text-white',
+            Dinner: 'bg-visor text-calCyan',
+            Snack: 'bg-fatTeal text-white',
+          };
+          card.innerHTML = `
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="px-1.5 py-0.5 rounded font-display font-bold text-[10px] uppercase ${catColors[meal.mealType] || 'bg-ink text-white'}">${escapeHtml(meal.mealType || 'Meal')}</span>
+                ${meal.isSample ? '<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-botOrange/15 text-botOrange border border-botOrange/40">SAMPLE</span>' : ''}
+                <span class="font-mono text-[10px] text-ink/55">${escapeHtml(meal.time || '')}</span>
+              </div>
+              <div class="font-semibold text-sm text-ink truncate">${escapeHtml(meal.name)}</div>
+              ${meal.serving ? `<div class="text-[11px] text-ink/60">${escapeHtml(meal.serving)}</div>` : ''}
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+              <div class="flex items-center gap-1.5 font-mono text-[11px]">
+                <span class="px-2 py-0.5 rounded bg-visor text-white font-bold">${Math.round(meal.calories)} kcal</span>
+                <span class="px-1.5 py-0.5 rounded bg-calBlue/15 text-calBlue font-bold">P ${Math.round(meal.protein)}g</span>
+                <span class="px-1.5 py-0.5 rounded bg-botOrange/15 text-botOrange font-bold">C ${Math.round(meal.carbs)}g</span>
+                <span class="px-1.5 py-0.5 rounded bg-fatTeal/15 text-fatTeal font-bold">F ${Math.round(meal.fat)}g</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button class="edit-meal-btn p-1.5 rounded-lg bg-white border border-borderInk/40 hover:border-calBlue text-ink text-xs" title="Edit">✎</button>
+                <button class="del-meal-btn p-1.5 rounded-lg bg-white border border-borderInk/40 hover:border-alertRed hover:text-alertRed text-ink text-xs" title="Delete">✕</button>
+              </div>
+            </div>
+          `;
+          card.querySelector('.edit-meal-btn').addEventListener('click', () => openMealModal(meal));
+          card.querySelector('.del-meal-btn').addEventListener('click', () => {
+            day.meals = day.meals.filter((m) => m.id !== meal.id);
+            saveState();
+            renderTelemetry();
+            showToast(`Removed "${meal.name}"`, 'info', () => {
+              day.meals.push(meal);
+              saveState();
+              renderTelemetry();
+            });
+          });
+          list.appendChild(card);
+        });
+      }
+
+      // ============================================
+      // 4. MEAL MODAL (Manual Entry / Edit)
+      // ============================================
+      function openMealModal(meal = null) {
+        const modal = document.getElementById('mealModal');
+        document.getElementById('mealModalTitle').textContent = meal ? '✎ Edit Fuel Entry' : '+ Manual Fuel Entry';
+        document.getElementById('editMealId').value = meal ? meal.id : '';
+        document.getElementById('mealName').value = meal ? meal.name : '';
+        document.getElementById('mealServing').value = meal ? (meal.serving || '') : '';
+        document.getElementById('mealType').value = meal ? (meal.mealType || 'Lunch') : 'Lunch';
+        document.getElementById('mealCals').value = meal ? meal.calories : '';
+        document.getElementById('mealPro').value = meal ? meal.protein : 0;
+        document.getElementById('mealCarb').value = meal ? meal.carbs : 0;
+        document.getElementById('mealFat').value = meal ? meal.fat : 0;
+        modal.classList.remove('hidden');
+      }
+
+      function closeMealModal() {
+        document.getElementById('mealModal').classList.add('hidden');
+      }
+
+      function addMealToCurrentDay(item) {
+        const day = ensureDay(state.currentDate);
+        const meal = {
+          id: 'meal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name: item.name || 'Food Item',
+          serving: item.serving || '1 serving',
+          calories: Math.max(0, Math.round(Number(item.calories) || 0)),
+          protein: Math.max(0, Math.round(Number(item.protein) || 0)),
+          carbs: Math.max(0, Math.round(Number(item.carbs) || 0)),
+          fat: Math.max(0, Math.round(Number(item.fat) || 0)),
+          mealType: item.mealType || 'Lunch',
+          time: getNowTimeLabel(),
+          isSample: false,
+        };
+        day.meals.push(meal);
+        saveState();
+        renderTelemetry();
+        setCalbotStatus('ENTRY LOGGED!', 'success');
+        setTimeout(() => setCalbotStatus('ONLINE · HERE TO HELP!', 'online'), 2800);
+        return meal;
+      }
+
+      // ============================================
+      // 5. CALBOT AI CHAT & GEMINI API INTEGRATION
+      // ============================================
+      function setCalbotStatus(text, mode = 'online') {
+        const wrap = document.getElementById('calbotAvatarWrap');
+        const led = document.getElementById('calbotLed');
+        const label = document.getElementById('calbotStatusText');
+        const scanBar = document.getElementById('scanProgressBar');
+        label.textContent = text;
+
+        if (mode === 'scanning') {
+          wrap.classList.add('calbot-scanning');
+          scanBar.classList.remove('hidden');
+          led.className = 'w-2 h-2 rounded-full bg-botOrange animate-ping shrink-0';
+          label.className = 'font-mono text-[11px] font-semibold text-botOrangeHi truncate';
+        } else if (mode === 'success') {
+          wrap.classList.remove('calbot-scanning');
+          scanBar.classList.add('hidden');
+          led.className = 'w-2 h-2 rounded-full bg-calCyan shrink-0';
+          label.className = 'font-mono text-[11px] font-semibold text-calCyan truncate';
+        } else {
+          wrap.classList.remove('calbot-scanning');
+          scanBar.classList.add('hidden');
+          led.className = 'w-2 h-2 rounded-full bg-calCyan animate-pulse shrink-0';
+          label.className = 'font-mono text-[11px] font-semibold text-calCyan truncate';
+        }
+      }
+
+      function renderChat() {
+        const container = document.getElementById('chatMessages');
+        container.innerHTML = '';
+        state.chat.forEach((msg) => {
+          const wrap = document.createElement('div');
+          const isUser = msg.role === 'user';
+          wrap.className = `flex flex-col ${isUser ? 'items-end' : 'items-start'}`;
+
+          const bubble = document.createElement('div');
+          bubble.className = isUser
+            ? 'max-w-[88%] rounded-2xl rounded-tr-sm px-3.5 py-2.5 bg-calBlue text-white border-2 border-borderInk text-sm shadow-sm'
+            : 'max-w-[94%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-frost text-ink border-2 border-borderInk text-sm shadow-sm';
+          bubble.innerHTML = formatSimpleMarkdown(msg.text || '');
+          wrap.appendChild(bubble);
+
+          // Interactive Nutrition Scan Card
+          if (msg.items && msg.items.length > 0) {
+            msg.items.forEach((item, idx) => {
+              const card = document.createElement('div');
+              card.className = 'mt-2 w-full max-w-[96%] visor-screen p-3 border-2 border-borderInk text-white';
+              const isLogged = msg.loggedFlags && msg.loggedFlags[idx];
+              card.innerHTML = `
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="font-display font-bold text-[10px] uppercase tracking-widest text-calCyan flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-calCyan"></span> CALBOT SCAN COMPLETE
+                  </span>
+                  <span class="font-mono text-[10px] text-slate-400">${escapeHtml(item.mealType || 'Meal')}</span>
+                </div>
+                <div class="font-semibold text-sm text-white mb-0.5">${escapeHtml(item.name)}</div>
+                <div class="text-[11px] text-slate-400 mb-2">${escapeHtml(item.serving || '1 serving')}${item.note ? ' · ' + escapeHtml(item.note) : ''}</div>
+                <div class="grid grid-cols-4 gap-1.5 mb-2.5 font-mono">
+                  <div>
+                    <label class="block text-[9px] text-slate-400">KCAL</label>
+                    <input type="number" data-field="calories" value="${Math.round(item.calories || 0)}" class="scan-input w-full bg-visorLight border border-slate-600 rounded px-1.5 py-1 text-xs font-bold text-white"/>
+                  </div>
+                  <div>
+                    <label class="block text-[9px] text-calCyan">PRO (g)</label>
+                    <input type="number" data-field="protein" value="${Math.round(item.protein || 0)}" class="scan-input w-full bg-visorLight border border-slate-600 rounded px-1.5 py-1 text-xs font-bold text-calCyan"/>
+                  </div>
+                  <div>
+                    <label class="block text-[9px] text-botOrangeHi">CARB (g)</label>
+                    <input type="number" data-field="carbs" value="${Math.round(item.carbs || 0)}" class="scan-input w-full bg-visorLight border border-slate-600 rounded px-1.5 py-1 text-xs font-bold text-botOrangeHi"/>
+                  </div>
+                  <div>
+                    <label class="block text-[9px] text-fatTealHi">FAT (g)</label>
+                    <input type="number" data-field="fat" value="${Math.round(item.fat || 0)}" class="scan-input w-full bg-visorLight border border-slate-600 rounded px-1.5 py-1 text-xs font-bold text-fatTealHi"/>
+                  </div>
+                </div>
+                <button class="log-scan-btn w-full py-2 rounded-lg font-display font-bold text-xs uppercase tracking-wider ${isLogged ? 'bg-calBlue/40 text-calCyan border border-calCyan/50 cursor-default' : 'btn-bot'}">
+                  ${isLogged ? '✓ LOGGED TO FUEL CELLS' : '[+ LOG TO FUEL CELLS]'}
+                </button>
+              `;
+              card.querySelectorAll('.scan-input').forEach((inp) => {
+                inp.addEventListener('change', (e) => {
+                  item[e.target.dataset.field] = Math.max(0, Number(e.target.value) || 0);
+                  saveState();
+                });
+              });
+              const logBtn = card.querySelector('.log-scan-btn');
+              if (!isLogged) {
+                logBtn.addEventListener('click', () => {
+                  addMealToCurrentDay(item);
+                  if (!msg.loggedFlags) msg.loggedFlags = {};
+                  msg.loggedFlags[idx] = true;
+                  saveState();
+                  renderChat();
+                  showToast(`Logged "${item.name}" (+${Math.round(item.calories)} kcal)`, 'success');
+                });
+              }
+              wrap.appendChild(card);
+            });
+          }
+
+          container.appendChild(wrap);
+        });
+        container.scrollTop = container.scrollHeight;
+      }
+
+      async function callGeminiWithBackoff(userText) {
+        const totals = calcDayTotals(state.currentDate);
+        const day = ensureDay(state.currentDate);
+        const remCal = Math.max(0, state.goals.calories - totals.calories);
+        const remPro = Math.max(0, state.goals.protein - totals.protein);
+
+        const systemPrompt = `You are CalBot, a happy, carefree, enthusiastic, and helpful robot mascot for a personal calorie & macro tracker ("HERE TO HELP!").
+Keep replies warm, concise, and lightly playful (robot/telemetry flavor without overdoing it).
+Today's live telemetry for ${state.currentDate}:
+- Consumed: ${Math.round(totals.calories)} / ${state.goals.calories} kcal (${Math.round(remCal)} kcal remaining)
+- Protein: ${Math.round(totals.protein)} / ${state.goals.protein} g (${Math.round(remPro)} g remaining)
+- Carbs: ${Math.round(totals.carbs)} / ${state.goals.carbs} g
+- Fat: ${Math.round(totals.fat)} / ${state.goals.fat} g
+- Hydration: ${day.hydration} / ${state.goals.hydration} oz
+- Meals logged today: ${day.meals.map((m) => `${m.name} (${m.calories} kcal)`).join(', ') || 'None yet'}
+
+Whenever the user mentions eating a food/meal OR asks to look up nutrition info for a specific food/item, briefly mention if values are estimates, and APPEND a JSON block wrapped EXACTLY in <<<NUTRITION_JSON and >>> like this:
+<<<NUTRITION_JSON
+{"items":[{"name":"Item Name","serving":"1 serving","calories":450,"protein":30,"carbs":40,"fat":16,"mealType":"Lunch","note":"estimate"}]}
+>>>
+Choose mealType from Breakfast, Lunch, Dinner, or Snack. Do NOT append the JSON block if the user is only asking a coaching question without a specific food to log.`;
+
+        const apiKey = (state.settings.apiKey || '').trim();
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const payload = {
+          contents: [{ role: 'user', parts: [{ text: userText }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+        };
+        if (state.settings.searchGrounding) {
+          payload.tools = [{ google_search: {} }];
+        }
+
+        const delays = [1000, 2000, 4000];
+        let lastErr = null;
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            const resp = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            });
+            if (!resp.ok) {
+              if (resp.status === 429 || resp.status >= 500) {
+                throw new Error(`HTTP ${resp.status}`);
+              }
+              const errData = await resp.json().catch(() => ({}));
+              throw new Error(errData?.error?.message || `API Error (${resp.status})`);
+            }
+            const data = await resp.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) throw new Error('Empty response from CalBot core.');
+            return text;
+          } catch (err) {
+            lastErr = err;
+            if (attempt < delays.length) {
+              await new Promise((r) => setTimeout(r, delays[attempt]));
+            }
+          }
+        }
+        throw lastErr;
+      }
+
+      function parseCalbotResponse(rawText) {
+        const regex = /<<<NUTRITION_JSON\s*([\s\S]*?)\s*>>>/;
+        const match = rawText.match(regex);
+        let cleanText = rawText.replace(regex, '').trim();
+        let items = null;
+        if (match && match[1]) {
+          try {
+            const parsed = JSON.parse(match[1]);
+            if (parsed && Array.isArray(parsed.items)) {
+              items = parsed.items;
+            }
+          } catch (e) {
+            console.warn('Could not parse nutrition JSON:', e);
+          }
+        }
+        return { cleanText, items };
+      }
+
+      async function handleSendMessage(text) {
+        const trimmed = text.trim();
+        if (!trimmed) return;
+
+        state.chat.push({ id: 'u-' + Date.now(), role: 'user', text: trimmed });
+        saveState();
+        renderChat();
+        document.getElementById('chatInput').value = '';
+        document.getElementById('chatSendBtn').disabled = true;
+        setCalbotStatus('SCANNING QUERY...', 'scanning');
+
+        try {
+          const rawReply = await callGeminiWithBackoff(trimmed);
+          const { cleanText, items } = parseCalbotResponse(rawReply);
+          const botMsg = {
+            id: 'b-' + Date.now(),
+            role: 'bot',
+            text: cleanText || "Scan complete! Here's what I found:",
+            items: items,
+            loggedFlags: {},
+          };
+
+          // Auto-Log if enabled
+          if (state.settings.autoLog && items && items.length > 0) {
+            const loggedMeals = [];
+            items.forEach((it, idx) => {
+              const m = addMealToCurrentDay(it);
+              loggedMeals.push(m);
+              botMsg.loggedFlags[idx] = true;
+            });
+            showToast(`Auto-logged ${loggedMeals.length} item(s)!`, 'success', () => {
+              const day = ensureDay(state.currentDate);
+              loggedMeals.forEach((lm) => {
+                day.meals = day.meals.filter((x) => x.id !== lm.id);
+              });
+              botMsg.loggedFlags = {};
+              saveState();
+              renderTelemetry();
+              renderChat();
+            });
+          }
+
+          state.chat.push(botMsg);
+          saveState();
+          renderChat();
+          setCalbotStatus('ONLINE · HERE TO HELP!', 'online');
+        } catch (err) {
+          console.error(err);
+          state.chat.push({
+            id: 'e-' + Date.now(),
+            role: 'bot',
+            text: `Whoops! My comms link hit a snag (${err.message}). If you're running standalone on GitHub Pages, tap **Settings (gear icon)** and paste your personal Gemini API key to bring my scanner online!`,
+            items: null,
+          });
+          saveState();
+          renderChat();
+          setCalbotStatus('LINK CHECK NEEDED', 'online');
+        } finally {
+          document.getElementById('chatSendBtn').disabled = false;
+        }
+      }
+
+      // ============================================
+      // 6. SETTINGS & BACKUP
+      // ============================================
+      function openSettings() {
+        document.getElementById('setCalGoal').value = state.goals.calories;
+        document.getElementById('setProGoal').value = state.goals.protein;
+        document.getElementById('setCarbGoal').value = state.goals.carbs;
+        document.getElementById('setFatGoal').value = state.goals.fat;
+        document.getElementById('setHydroGoal').value = state.goals.hydration;
+        document.getElementById('setApiKey').value = state.settings.apiKey || '';
+        document.getElementById('setSearchGrounding').checked = !!state.settings.searchGrounding;
+        document.getElementById('settingsModal').classList.remove('hidden');
+      }
+
+      function syncAutoLogUI() {
+        const btn = document.getElementById('autoLogToggle');
+        const thumb = document.getElementById('autoLogThumb');
+        const on = !!state.settings.autoLog;
+        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        btn.className = `toggle-track relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border p-0.5 ${on ? 'bg-botOrange border-botOrangeHi' : 'bg-slate-600 border-slate-500'}`;
+        thumb.style.transform = on ? 'translateX(16px)' : 'translateX(0px)';
+      }
+
+      // ============================================
+      // 7. EVENT LISTENERS & INIT
+      // ============================================
+      function setupEvents() {
+        // Date nav
+        document.getElementById('prevDayBtn').addEventListener('click', () => {
+          const d = new Date(state.currentDate + 'T12:00:00');
+          d.setDate(d.getDate() - 1);
+          state.currentDate = d.toISOString().slice(0, 10);
+          saveState();
+          renderTelemetry();
+        });
+        document.getElementById('nextDayBtn').addEventListener('click', () => {
+          const d = new Date(state.currentDate + 'T12:00:00');
+          d.setDate(d.getDate() + 1);
+          state.currentDate = d.toISOString().slice(0, 10);
+          saveState();
+          renderTelemetry();
+        });
+        document.getElementById('todayBtn').addEventListener('click', () => {
+          state.currentDate = getTodayISO();
+          saveState();
+          renderTelemetry();
+        });
+        document.getElementById('datePicker').addEventListener('change', (e) => {
+          if (e.target.value) {
+            state.currentDate = e.target.value;
+            saveState();
+            renderTelemetry();
+          }
+        });
+
+        // Mobile tabs
+        document.querySelectorAll('.mobile-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tab = btn.dataset.mobileTab;
+            document.querySelectorAll('.mobile-tab-btn').forEach((b) => {
+              const active = b.dataset.mobileTab === tab;
+              b.className = `mobile-tab-btn py-2.5 font-display font-bold text-xs uppercase tracking-wider border-r border-borderInk/20 ${active ? 'bg-visor text-calCyan' : 'text-ink/75'}`;
+            });
+            const tel = document.getElementById('telemetrySection');
+            const log = document.getElementById('logSection');
+            const chat = document.getElementById('chatSection');
+            if (tab === 'telemetry') {
+              tel.classList.remove('hidden');
+              log.classList.add('hidden');
+              chat.classList.add('hidden');
+              chat.classList.remove('flex');
+            } else if (tab === 'log') {
+              tel.classList.add('hidden');
+              log.classList.remove('hidden');
+              chat.classList.add('hidden');
+              chat.classList.remove('flex');
+            } else {
+              tel.classList.add('hidden');
+              log.classList.add('hidden');
+              chat.classList.remove('hidden');
+              chat.classList.add('flex');
+            }
+          });
+        });
+
+        // Hydration
+        const adjustHydro = (delta) => {
+          const day = ensureDay(state.currentDate);
+          day.hydration = Math.max(0, (Number(day.hydration) || 0) + delta);
+          saveState();
+          renderTelemetry();
+        };
+        document.getElementById('hydroAdd8').addEventListener('click', () => adjustHydro(8));
+        document.getElementById('hydroAdd16').addEventListener('click', () => adjustHydro(16));
+        document.getElementById('hydroSub8').addEventListener('click', () => adjustHydro(-8));
+
+        // Log filters
+        document.querySelectorAll('.log-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeLogFilter = btn.dataset.filter;
+            document.querySelectorAll('.log-filter-btn').forEach((b) => {
+              const act = b.dataset.filter === activeLogFilter;
+              b.className = `log-filter-btn px-2.5 py-1 rounded-full font-display font-bold text-[11px] uppercase border-2 border-borderInk shrink-0 ${act ? 'bg-visor text-calCyan' : 'bg-frost text-ink/75'}`;
+            });
+            renderFuelLog();
+          });
+        });
+
+        // Clear Samples & Clear Day
+        document.getElementById('clearSamplesBtn').addEventListener('click', () => {
+          const day = ensureDay(state.currentDate);
+          day.meals = day.meals.filter((m) => !m.isSample);
+          saveState();
+          renderTelemetry();
+          showToast('Sample entries cleared!', 'info');
+        });
+        document.getElementById('clearDayBtn').addEventListener('click', () => {
+          openConfirm('Clear Day', `Remove all meals logged for ${state.currentDate}?`, () => {
+            const day = ensureDay(state.currentDate);
+            day.meals = [];
+            saveState();
+            renderTelemetry();
+            showToast('Day log cleared.', 'info');
+          });
+        });
+
+        // Meal modal
+        document.getElementById('openManualBtn').addEventListener('click', () => openMealModal(null));
+        document.getElementById('closeMealModal').addEventListener('click', closeMealModal);
+        document.getElementById('cancelMealModal').addEventListener('click', closeMealModal);
+        document.getElementById('mealForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('editMealId').value;
+          const payload = {
+            name: document.getElementById('mealName').value.trim(),
+            serving: document.getElementById('mealServing').value.trim(),
+            mealType: document.getElementById('mealType').value,
+            calories: Number(document.getElementById('mealCals').value) || 0,
+            protein: Number(document.getElementById('mealPro').value) || 0,
+            carbs: Number(document.getElementById('mealCarb').value) || 0,
+            fat: Number(document.getElementById('mealFat').value) || 0,
+          };
+          if (id) {
+            const day = ensureDay(state.currentDate);
+            const target = day.meals.find((m) => m.id === id);
+            if (target) {
+              Object.assign(target, payload, { isSample: false });
+              saveState();
+              renderTelemetry();
+              showToast(`Updated "${target.name}"`, 'success');
+            }
+          } else {
+            addMealToCurrentDay(payload);
+            showToast(`Added "${payload.name}"`, 'success');
+          }
+          closeMealModal();
+        });
+
+        // Chat
+        document.getElementById('chatForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          handleSendMessage(document.getElementById('chatInput').value);
+        });
+        document.querySelectorAll('.prompt-chip').forEach((chip) => {
+          chip.addEventListener('click', () => handleSendMessage(chip.textContent));
+        });
+        document.getElementById('clearChatBtn').addEventListener('click', () => {
+          openConfirm('Clear Chat', 'Clear your CalBot conversation history?', () => {
+            state.chat = [{
+              id: 'welcome-' + Date.now(),
+              role: 'bot',
+              text: "Memory wiped! Ready for a fresh scan — tell me what you ate or ask a question!",
+              items: null,
+            }];
+            saveState();
+            renderChat();
+          });
+        });
+        document.getElementById('autoLogToggle').addEventListener('click', () => {
+          state.settings.autoLog = !state.settings.autoLog;
+          saveState();
+          syncAutoLogUI();
+          showToast(state.settings.autoLog ? 'Auto-Log enabled!' : 'Auto-Log disabled.', 'info');
+        });
+
+        // Settings modal
+        document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+        document.getElementById('closeSettingsModal').addEventListener('click', () => {
+          document.getElementById('settingsModal').classList.add('hidden');
+        });
+        document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+          state.goals.calories = Math.max(500, Number(document.getElementById('setCalGoal').value) || 2000);
+          state.goals.protein = Math.max(0, Number(document.getElementById('setProGoal').value) || 150);
+          state.goals.carbs = Math.max(0, Number(document.getElementById('setCarbGoal').value) || 200);
+          state.goals.fat = Math.max(0, Number(document.getElementById('setFatGoal').value) || 65);
+          state.goals.hydration = Math.max(8, Number(document.getElementById('setHydroGoal').value) || 64);
+          state.settings.apiKey = document.getElementById('setApiKey').value.trim();
+          state.settings.searchGrounding = document.getElementById('setSearchGrounding').checked;
+          saveState();
+          renderTelemetry();
+          document.getElementById('settingsModal').classList.add('hidden');
+          showToast('System settings saved!', 'success');
+        });
+
+        // Export / Import / Reset
+        document.getElementById('exportDataBtn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `calbot-backup-${getTodayISO()}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Backup exported!', 'success');
+        });
+        document.getElementById('importDataInput').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const imported = JSON.parse(reader.result);
+              state = { ...defaultState(), ...imported };
+              saveState();
+              renderTelemetry();
+              renderChat();
+              syncAutoLogUI();
+              showToast('Backup imported successfully!', 'success');
+            } catch (err) {
+              showToast('Invalid JSON backup file.', 'error');
+            }
+          };
+          reader.readAsText(file);
+        });
+        document.getElementById('resetAllDataBtn').addEventListener('click', () => {
+          openConfirm('Reset All Data', 'This will erase all logs, targets, chat history, and saved keys.', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            state = defaultState();
+            seedInitialData();
+            renderTelemetry();
+            renderChat();
+            syncAutoLogUI();
+            document.getElementById('settingsModal').classList.add('hidden');
+            showToast('System reset complete.', 'info');
+          });
+        });
+
+        // Confirm modal buttons
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          if (pendingConfirmAction) pendingConfirmAction();
+          closeConfirm();
+        });
+      }
+
+      // Boot sequence
+      buildTachTicks();
+      seedInitialData();
+      syncAutoLogUI();
+      setupEvents();
+      renderTelemetry();
+      renderChat();
+    })();
+  </script>
+</body>
+</html>
